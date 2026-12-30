@@ -74,11 +74,15 @@ inputNome.addEventListener('input', () => {
     }
 });
 
+function temQuantidadeValida(qtd) {
+    return typeof qtd === 'number' && !Number.isNaN(qtd) && qtd > 0;
+}
+
 function entrarModoEdicao(item) {
     itemEditandoId = item.id;
     inputNome.value = item.nome;
     selectCategoria.value = item.categoria;
-    inputQuantidade.value = item.quantidade;
+    inputQuantidade.value = temQuantidadeValida(item.quantidade) ? item.quantidade : '';
     selectUnidade.value = item.unidade;
 
     formTitulo.textContent = "Editando Item";
@@ -116,7 +120,7 @@ function formatarMoeda(valor) {
 
 function calcularSubtotal(item) {
     const preco = parseFloat(item.preco) || 0;
-    const qtd = parseFloat(item.quantidade) || 0;
+    const qtd = temQuantidadeValida(item.quantidade) ? item.quantidade : 1;
     if (item.unidade === 'g' || item.unidade === 'kg') {
         return preco;
     }
@@ -186,9 +190,19 @@ function renderizarLista() {
 
         itensCategoria.forEach((item) => {
             const subtotal = calcularSubtotal(item);
-            const labelPreco = (item.unidade === 'g' || item.unidade === 'kg')
-                ? `Valor ${item.quantidade}${item.unidade} (R$):`
-                : 'Valor un. (R$):';
+            const qtdDefinida = temQuantidadeValida(item.quantidade);
+
+            const textoQtd = qtdDefinida
+                ? `Qtd: <strong>${item.quantidade}${item.unidade}</strong>`
+                : `Qtd: <em>A definir (${item.unidade})</em>`;
+
+            let labelPreco = 'Valor un. (R$):';
+            if (item.unidade === 'g' || item.unidade === 'kg') {
+                labelPreco = qtdDefinida
+                    ? `Valor ${item.quantidade}${item.unidade} (R$):`
+                    : `Valor (${item.unidade}) (R$):`;
+            }
+
             const emEdicao = item.id === itemEditandoId;
 
             const card = document.createElement('div');
@@ -201,7 +215,7 @@ function renderizarLista() {
                         <div class="item-detalhes">
                             <span class="item-nome">${item.nome}</span>
                             <div class="item-meta">
-                                Qtd: <strong>${item.quantidade}${item.unidade}</strong>
+                                ${textoQtd}
                             </div>
                         </div>
                     </div>
@@ -261,10 +275,12 @@ onSnapshot(q, (snapshot) => {
 formItem.addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    const qtdValor = parseFloat(inputQuantidade.value);
+
     const dadosItem = {
         nome: inputNome.value.trim(),
         categoria: selectCategoria.value,
-        quantidade: parseFloat(inputQuantidade.value),
+        quantidade: !Number.isNaN(qtdValor) && qtdValor > 0 ? qtdValor : null,
         unidade: selectUnidade.value
     };
 
