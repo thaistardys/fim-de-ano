@@ -27,8 +27,11 @@
     </header>
 
     <main class="container">
-        <section class="cadastro-card">
-            <h2>Adicionar Item</h2>
+        <section class="cadastro-card" id="secao-form">
+            <div class="form-header">
+                <h2 id="form-titulo">Adicionar Item</h2>
+                <button type="button" id="btn-cancelar-edicao" class="btn-cancelar-edicao hidden">Cancelar edição</button>
+            </div>
             <form id="form-item">
                 <div class="input-group">
                     <label for="nome">O que comprar?</label>
@@ -59,7 +62,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-add">+ Adicionar na Lista</button>
+                <button type="submit" id="btn-submit" class="btn-add">+ Adicionar na Lista</button>
             </form>
         </section>
 
