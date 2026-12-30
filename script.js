@@ -66,7 +66,7 @@ function entrarModoEdicao(item) {
     formTitulo.textContent = "Editando Item";
     btnSubmit.textContent = "Salvar Alterações";
     btnSubmit.classList.add('modo-salvar');
-    btnCancelarEdicao.classList.remove('hidden');
+    btnCancelarEdicao.style.display = 'inline-block';
     secaoForm.classList.add('editando');
 
     renderizarLista();
@@ -82,7 +82,7 @@ function sairModoEdicao() {
     formTitulo.textContent = "Adicionar Item";
     btnSubmit.textContent = "+ Adicionar na Lista";
     btnSubmit.classList.remove('modo-salvar');
-    btnCancelarEdicao.classList.add('hidden');
+    btnCancelarEdicao.style.display = 'none';
     secaoForm.classList.remove('editando');
 
     renderizarLista();
