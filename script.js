@@ -43,6 +43,7 @@ const statusSyncEl = document.getElementById('status-sync');
 
 let itens = [];
 let timersPreco = {};
+let timersQtd = {};
 let itemEditandoId = null;
 
 const ordemCategorias = [
@@ -155,7 +156,11 @@ function atualizarTotais() {
 function renderizarLista() {
     const elementoFocado = document.activeElement;
     const idFocado = elementoFocado ? elementoFocado.getAttribute('data-id') : null;
-    const ehInputPreco = elementoFocado && elementoFocado.classList.contains('input-preco');
+    let classeFocada = null;
+    if (elementoFocado) {
+        if (elementoFocado.classList.contains('input-preco')) classeFocada = 'input-preco';
+        if (elementoFocado.classList.contains('input-qtd-rapida')) classeFocada = 'input-qtd-rapida';
+    }
 
     listaItensEl.innerHTML = '';
 
@@ -192,16 +197,9 @@ function renderizarLista() {
             const subtotal = calcularSubtotal(item);
             const qtdDefinida = temQuantidadeValida(item.quantidade);
 
-            const textoQtd = qtdDefinida
-                ? `Qtd: <strong>${item.quantidade}${item.unidade}</strong>`
-                : `Qtd: <em>A definir (${item.unidade})</em>`;
-
-            let labelPreco = 'Valor un. (R$):';
-            if (item.unidade === 'g' || item.unidade === 'kg') {
-                labelPreco = qtdDefinida
-                    ? `Valor ${item.quantidade}${item.unidade} (R$):`
-                    : `Valor (${item.unidade}) (R$):`;
-            }
+            const labelPreco = (item.unidade === 'g' || item.unidade === 'kg')
+                ? 'Total R$:'
+                : 'Un. R$:';
 
             const emEdicao = item.id === itemEditandoId;
 
@@ -214,9 +212,6 @@ function renderizarLista() {
                         <input type="checkbox" class="item-check" data-id="${item.id}" ${item.comprado ? 'checked' : ''}>
                         <div class="item-detalhes">
                             <span class="item-nome">${item.nome}</span>
-                            <div class="item-meta">
-                                ${textoQtd}
-                            </div>
                         </div>
                     </div>
                     <div class="item-acoes">
@@ -226,9 +221,16 @@ function renderizarLista() {
                 </div>
 
                 <div class="item-valores">
-                    <div class="preco-input-wrap">
-                        <label>${labelPreco}</label>
-                        <input type="number" class="input-preco" data-id="${item.id}" min="0" step="0.01" placeholder="0,00" value="${item.preco > 0 ? item.preco : ''}">
+                    <div class="inputs-rapidos">
+                        <div class="campo-inline">
+                            <label>Qtd:</label>
+                            <input type="number" class="input-qtd-rapida" data-id="${item.id}" min="0.01" step="any" placeholder="—" value="${qtdDefinida ? item.quantidade : ''}">
+                            <span class="unidade-sufixo">${item.unidade}</span>
+                        </div>
+                        <div class="campo-inline">
+                            <label>${labelPreco}</label>
+                            <input type="number" class="input-preco" data-id="${item.id}" min="0" step="0.01" placeholder="0,00" value="${item.preco > 0 ? item.preco : ''}">
+                        </div>
                     </div>
                     <div class="item-subtotal">
                         <span>Subtotal</span>
@@ -243,8 +245,8 @@ function renderizarLista() {
         listaItensEl.appendChild(grupoEl);
     });
 
-    if (ehInputPreco && idFocado) {
-        const novoInput = listaItensEl.querySelector(`.input-preco[data-id="${idFocado}"]`);
+    if (classeFocada && idFocado) {
+        const novoInput = listaItensEl.querySelector(`.${classeFocada}[data-id="${idFocado}"]`);
         if (novoInput) {
             novoInput.focus();
         }
@@ -328,6 +330,28 @@ listaItensEl.addEventListener('change', async (e) => {
 });
 
 listaItensEl.addEventListener('input', (e) => {
+    if (e.target.classList.contains('input-qtd-rapida')) {
+        const id = e.target.getAttribute('data-id');
+        const valorDigitado = parseFloat(e.target.value);
+        const novaQtd = !Number.isNaN(valorDigitado) && valorDigitado > 0 ? valorDigitado : null;
+
+        const itemLocal = itens.find(i => i.id === id);
+        if (itemLocal) {
+            itemLocal.quantidade = novaQtd;
+            const subEl = document.getElementById(`sub-${id}`);
+            if (subEl) {
+                subEl.textContent = formatarMoeda(calcularSubtotal(itemLocal));
+            }
+            atualizarTotais();
+        }
+
+        clearTimeout(timersQtd[id]);
+        timersQtd[id] = setTimeout(async () => {
+            const itemRef = doc(db, "lista_ano_novo", id);
+            await updateDoc(itemRef, { quantidade: novaQtd });
+        }, 500);
+    }
+
     if (e.target.classList.contains('input-preco')) {
         const id = e.target.getAttribute('data-id');
         const novoPreco = parseFloat(e.target.value) || 0;
