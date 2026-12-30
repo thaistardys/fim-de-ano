@@ -216,8 +216,49 @@ select:focus {
     background-color: var(--accent-blue);
 }
 
+.filtro-card {
+    background-color: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-top: 16px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
+}
+
+.filtro-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.filtro-header h2 {
+    font-size: 0.95rem;
+    color: var(--text-main);
+}
+
+.btn-limpar-filtro {
+    background: none;
+    border: none;
+    color: var(--accent-blue);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.filtro-controles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.busca-wrap {
+    grid-column: 1 / -1;
+}
+
 .lista-section {
-    margin-top: 24px;
+    margin-top: 20px;
 }
 
 .lista-header {
@@ -461,5 +502,14 @@ footer {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 12px;
+    }
+
+    .filtro-controles {
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 10px;
+    }
+
+    .busca-wrap {
+        grid-column: auto;
     }
 }
