@@ -325,28 +325,31 @@ select:focus {
 .item-acoes {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
 }
 
 .btn-acao {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-size: 1.05rem;
+    background-color: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 0.9rem;
     cursor: pointer;
-    padding: 4px 6px;
+    padding: 6px 8px;
     border-radius: 6px;
+    line-height: 1;
     transition: background-color 0.15s, color 0.15s;
 }
 
+.btn-editar:active,
 .btn-editar:hover {
     color: var(--accent-blue);
-    background-color: var(--bg-subtle);
+    border-color: var(--accent-blue);
 }
 
+.btn-remover:active,
 .btn-remover:hover {
     color: var(--danger);
-    background-color: var(--bg-subtle);
+    border-color: var(--danger);
 }
 
 .item-valores {
