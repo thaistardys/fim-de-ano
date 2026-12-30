@@ -378,32 +378,54 @@ select:focus {
     background-color: var(--bg-subtle);
     padding: 8px 10px;
     border-radius: 8px;
-    gap: 10px;
+    gap: 8px;
 }
 
-.preco-input-wrap {
+.inputs-rapidos {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
+    flex-wrap: wrap;
     flex: 1;
 }
 
-.preco-input-wrap label {
+.campo-inline {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.campo-inline label {
     font-size: 0.78rem;
     color: var(--text-muted);
     white-space: nowrap;
 }
 
+.unidade-sufixo {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.input-qtd-rapida {
+    width: 68px !important;
+    padding: 6px 6px !important;
+    font-size: 0.88rem !important;
+    text-align: center;
+    background-color: var(--bg-card) !important;
+}
+
 .input-preco {
-    width: 100px !important;
+    width: 86px !important;
     padding: 6px 8px !important;
-    font-size: 0.9rem !important;
+    font-size: 0.88rem !important;
     text-align: right;
     background-color: var(--bg-card) !important;
 }
 
 .item-subtotal {
     text-align: right;
+    min-width: 74px;
 }
 
 .item-subtotal span {
