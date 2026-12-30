@@ -45,6 +45,22 @@ let itens = [];
 let timersPreco = {};
 let itemEditandoId = null;
 
+const ordemCategorias = [
+    "Bebidas",
+    "Frios e Petiscos",
+    "Ceia e Carnes",
+    "Descartáveis e Taças",
+    "Outros"
+];
+
+const iconesCategoria = {
+    "Bebidas": "🥂",
+    "Frios e Petiscos": "🧀",
+    "Ceia e Carnes": "🍖",
+    "Descartáveis e Taças": "🍽️",
+    "Outros": "🛍️"
+};
+
 const palavrasPeso = ['queijo', 'azeitona', 'presunto', 'salame', 'peito de peru', 'castanha', 'nozes', 'uva passa', 'carne', 'picanha', 'pernil', 'tender', 'bacalhau', 'frios'];
 
 inputNome.addEventListener('input', () => {
@@ -100,7 +116,7 @@ function calcularSubtotal(item) {
     const preco = parseFloat(item.preco) || 0;
     const qtd = parseFloat(item.quantidade) || 0;
     if (item.unidade === 'g') {
-        return (qtd / 1000) * preco;
+        return preco;
     }
     return qtd * preco;
 }
@@ -108,6 +124,7 @@ function calcularSubtotal(item) {
 function atualizarTotais() {
     let totalGeral = 0;
     let totalCarrinho = 0;
+    const totaisPorCategoria = {};
 
     itens.forEach(item => {
         const sub = calcularSubtotal(item);
@@ -115,10 +132,18 @@ function atualizarTotais() {
         if (item.comprado) {
             totalCarrinho += sub;
         }
+        totaisPorCategoria[item.categoria] = (totaisPorCategoria[item.categoria] || 0) + sub;
     });
 
     totalGeralEl.textContent = formatarMoeda(totalGeral);
     totalCarrinhoEl.textContent = formatarMoeda(totalCarrinho);
+
+    Object.keys(totaisPorCategoria).forEach(cat => {
+        const catTotalEl = document.querySelector(`[data-cat-total="${cat}"]`);
+        if (catTotalEl) {
+            catTotalEl.textContent = formatarMoeda(totaisPorCategoria[cat]);
+        }
+    });
 }
 
 function renderizarLista() {
@@ -134,45 +159,70 @@ function renderizarLista() {
         return;
     }
 
-    itens.forEach((item) => {
-        const subtotal = calcularSubtotal(item);
-        const labelPreco = item.unidade === 'g' ? 'Preço/kg (R$):' : 'Valor un. (R$):';
-        const emEdicao = item.id === itemEditandoId;
+    const categoriasPresentes = [...new Set(itens.map(i => i.categoria))];
+    categoriasPresentes.sort((a, b) => {
+        const idxA = ordemCategorias.indexOf(a);
+        const idxB = ordemCategorias.indexOf(b);
+        return (idxA === -1 ? 99 : idxA) - (idxB === -1 ? 99 : idxB);
+    });
 
-        const card = document.createElement('div');
-        card.className = `item-card ${item.comprado ? 'comprado' : ''} ${emEdicao ? 'em-edicao' : ''}`;
+    categoriasPresentes.forEach(categoria => {
+        const itensCategoria = itens.filter(i => i.categoria === categoria);
+        const totalCategoria = itensCategoria.reduce((acc, item) => acc + calcularSubtotal(item), 0);
+        const icone = iconesCategoria[categoria] || '📦';
 
-        card.innerHTML = `
-            <div class="item-topo">
-                <div class="item-check-info">
-                    <input type="checkbox" class="item-check" data-id="${item.id}" ${item.comprado ? 'checked' : ''}>
-                    <div class="item-detalhes">
-                        <span class="item-nome">${item.nome}</span>
-                        <div class="item-meta">
-                            <span class="badge-categoria">${item.categoria}</span>
-                            <strong>${item.quantidade}${item.unidade}</strong>
+        const grupoEl = document.createElement('div');
+        grupoEl.className = 'categoria-grupo';
+
+        const headerGrupo = document.createElement('div');
+        headerGrupo.className = 'categoria-titulo';
+        headerGrupo.innerHTML = `
+            <h3>${icone} ${categoria} (${itensCategoria.length})</h3>
+            <span class="categoria-subtotal" data-cat-total="${categoria}">${formatarMoeda(totalCategoria)}</span>
+        `;
+        grupoEl.appendChild(headerGrupo);
+
+        itensCategoria.forEach((item) => {
+            const subtotal = calcularSubtotal(item);
+            const labelPreco = item.unidade === 'g' ? `Valor ${item.quantidade}g (R$):` : 'Valor un. (R$):';
+            const emEdicao = item.id === itemEditandoId;
+
+            const card = document.createElement('div');
+            card.className = `item-card ${item.comprado ? 'comprado' : ''} ${emEdicao ? 'em-edicao' : ''}`;
+
+            card.innerHTML = `
+                <div class="item-topo">
+                    <div class="item-check-info">
+                        <input type="checkbox" class="item-check" data-id="${item.id}" ${item.comprado ? 'checked' : ''}>
+                        <div class="item-detalhes">
+                            <span class="item-nome">${item.nome}</span>
+                            <div class="item-meta">
+                                Qtd: <strong>${item.quantidade}${item.unidade}</strong>
+                            </div>
                         </div>
                     </div>
+                    <div class="item-acoes">
+                        <button type="button" class="btn-acao btn-editar" data-id="${item.id}" title="Editar item">✏️</button>
+                        <button type="button" class="btn-acao btn-remover" data-id="${item.id}" title="Remover item">✕</button>
+                    </div>
                 </div>
-                <div class="item-acoes">
-                    <button type="button" class="btn-acao btn-editar" data-id="${item.id}" title="Editar item">✏️</button>
-                    <button type="button" class="btn-acao btn-remover" data-id="${item.id}" title="Remover item">✕</button>
-                </div>
-            </div>
 
-            <div class="item-valores">
-                <div class="preco-input-wrap">
-                    <label>${labelPreco}</label>
-                    <input type="number" class="input-preco" data-id="${item.id}" min="0" step="0.01" placeholder="0,00" value="${item.preco > 0 ? item.preco : ''}">
+                <div class="item-valores">
+                    <div class="preco-input-wrap">
+                        <label>${labelPreco}</label>
+                        <input type="number" class="input-preco" data-id="${item.id}" min="0" step="0.01" placeholder="0,00" value="${item.preco > 0 ? item.preco : ''}">
+                    </div>
+                    <div class="item-subtotal">
+                        <span>Subtotal</span>
+                        <strong id="sub-${item.id}">${formatarMoeda(subtotal)}</strong>
+                    </div>
                 </div>
-                <div class="item-subtotal">
-                    <span>Subtotal</span>
-                    <strong id="sub-${item.id}">${formatarMoeda(subtotal)}</strong>
-                </div>
-            </div>
-        `;
+            `;
 
-        listaItensEl.appendChild(card);
+            grupoEl.appendChild(card);
+        });
+
+        listaItensEl.appendChild(grupoEl);
     });
 
     if (ehInputPreco && idFocado) {
