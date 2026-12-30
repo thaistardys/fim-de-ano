@@ -50,6 +50,7 @@ const ordemCategorias = [
     "Bebidas",
     "Frios e Petiscos",
     "Ceia e Carnes",
+    "Farofa",
     "Descartáveis e Taças",
     "Outros"
 ];
@@ -58,11 +59,12 @@ const iconesCategoria = {
     "Bebidas": "🥂",
     "Frios e Petiscos": "🧀",
     "Ceia e Carnes": "🍖",
+    "Farofa": "🥣",
     "Descartáveis e Taças": "🍽️",
     "Outros": "🛍️"
 };
 
-const palavrasGramas = ['queijo', 'azeitona', 'presunto', 'salame', 'peito de peru', 'castanha', 'nozes', 'uva passa', 'frios'];
+const palavrasGramas = ['queijo', 'azeitona', 'presunto', 'salame', 'peito de peru', 'castanha', 'nozes', 'uva passa', 'frios', 'bacon', 'calabresa'];
 const palavrasKg = ['carne', 'picanha', 'pernil', 'tender', 'bacalhau', 'frango', 'chester', 'peru', 'costela', 'alcatra', 'linguiça', 'linguica'];
 
 inputNome.addEventListener('input', () => {
