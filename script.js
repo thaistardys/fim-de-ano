@@ -26,6 +26,10 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const colecaoLista = collection(db, "lista_ano_novo");
 
+const secaoForm = document.getElementById('secao-form');
+const formTitulo = document.getElementById('form-titulo');
+const btnCancelarEdicao = document.getElementById('btn-cancelar-edicao');
+const btnSubmit = document.getElementById('btn-submit');
 const formItem = document.getElementById('form-item');
 const inputNome = document.getElementById('nome');
 const selectCategoria = document.getElementById('categoria');
@@ -39,15 +43,53 @@ const statusSyncEl = document.getElementById('status-sync');
 
 let itens = [];
 let timersPreco = {};
+let itemEditandoId = null;
 
 const palavrasPeso = ['queijo', 'azeitona', 'presunto', 'salame', 'peito de peru', 'castanha', 'nozes', 'uva passa', 'carne', 'picanha', 'pernil', 'tender', 'bacalhau', 'frios'];
 
 inputNome.addEventListener('input', () => {
+    if (itemEditandoId) return;
     const texto = inputNome.value.toLowerCase();
     const ehPeso = palavrasPeso.some(palavra => texto.includes(palavra));
     if (ehPeso) {
         selectUnidade.value = 'g';
     }
+});
+
+function entrarModoEdicao(item) {
+    itemEditandoId = item.id;
+    inputNome.value = item.nome;
+    selectCategoria.value = item.categoria;
+    inputQuantidade.value = item.quantidade;
+    selectUnidade.value = item.unidade;
+
+    formTitulo.textContent = "Editando Item";
+    btnSubmit.textContent = "Salvar Alterações";
+    btnSubmit.classList.add('modo-salvar');
+    btnCancelarEdicao.classList.remove('hidden');
+    secaoForm.classList.add('editando');
+
+    renderizarLista();
+    secaoForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    inputNome.focus();
+}
+
+function sairModoEdicao() {
+    itemEditandoId = null;
+    formItem.reset();
+    selectUnidade.value = 'un';
+
+    formTitulo.textContent = "Adicionar Item";
+    btnSubmit.textContent = "+ Adicionar na Lista";
+    btnSubmit.classList.remove('modo-salvar');
+    btnCancelarEdicao.classList.add('hidden');
+    secaoForm.classList.remove('editando');
+
+    renderizarLista();
+}
+
+btnCancelarEdicao.addEventListener('click', () => {
+    sairModoEdicao();
 });
 
 function formatarMoeda(valor) {
@@ -95,9 +137,10 @@ function renderizarLista() {
     itens.forEach((item) => {
         const subtotal = calcularSubtotal(item);
         const labelPreco = item.unidade === 'g' ? 'Preço/kg (R$):' : 'Valor un. (R$):';
+        const emEdicao = item.id === itemEditandoId;
 
         const card = document.createElement('div');
-        card.className = `item-card ${item.comprado ? 'comprado' : ''}`;
+        card.className = `item-card ${item.comprado ? 'comprado' : ''} ${emEdicao ? 'em-edicao' : ''}`;
 
         card.innerHTML = `
             <div class="item-topo">
@@ -111,7 +154,10 @@ function renderizarLista() {
                         </div>
                     </div>
                 </div>
-                <button type="button" class="btn-remover" data-id="${item.id}" title="Remover item">✕</button>
+                <div class="item-acoes">
+                    <button type="button" class="btn-acao btn-editar" data-id="${item.id}" title="Editar item">✏️</button>
+                    <button type="button" class="btn-acao btn-remover" data-id="${item.id}" title="Remover item">✕</button>
+                </div>
             </div>
 
             <div class="item-valores">
@@ -161,11 +207,29 @@ onSnapshot(q, (snapshot) => {
 formItem.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const novoItem = {
+    const dadosItem = {
         nome: inputNome.value.trim(),
         categoria: selectCategoria.value,
         quantidade: parseFloat(inputQuantidade.value),
-        unidade: selectUnidade.value,
+        unidade: selectUnidade.value
+    };
+
+    if (itemEditandoId) {
+        const idParaAtualizar = itemEditandoId;
+        sairModoEdicao();
+
+        try {
+            const itemRef = doc(db, "lista_ano_novo", idParaAtualizar);
+            await updateDoc(itemRef, dadosItem);
+        } catch (error) {
+            console.error("Erro ao editar:", error);
+            alert("Erro ao atualizar o item no Firebase.");
+        }
+        return;
+    }
+
+    const novoItem = {
+        ...dadosItem,
         preco: 0,
         comprado: false,
         criadoEm: Date.now()
@@ -217,8 +281,22 @@ listaItensEl.addEventListener('input', (e) => {
 });
 
 listaItensEl.addEventListener('click', async (e) => {
-    if (e.target.classList.contains('btn-remover')) {
-        const id = e.target.getAttribute('data-id');
+    const btnEditar = e.target.closest('.btn-editar');
+    if (btnEditar) {
+        const id = btnEditar.getAttribute('data-id');
+        const itemEncontrado = itens.find(i => i.id === id);
+        if (itemEncontrado) {
+            entrarModoEdicao(itemEncontrado);
+        }
+        return;
+    }
+
+    const btnRemover = e.target.closest('.btn-remover');
+    if (btnRemover) {
+        const id = btnRemover.getAttribute('data-id');
+        if (itemEditandoId === id) {
+            sairModoEdicao();
+        }
         const itemRef = doc(db, "lista_ano_novo", id);
         await deleteDoc(itemRef);
     }
@@ -227,6 +305,9 @@ listaItensEl.addEventListener('click', async (e) => {
 btnLimpar.addEventListener('click', async () => {
     if (itens.length === 0) return;
     if (confirm('Deseja apagar todos os itens da lista na nuvem?')) {
+        if (itemEditandoId) {
+            sairModoEdicao();
+        }
         const snapshot = await getDocs(colecaoLista);
         const batch = writeBatch(db);
         snapshot.docs.forEach((docSnap) => {
