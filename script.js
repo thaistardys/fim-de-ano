@@ -61,13 +61,15 @@ const iconesCategoria = {
     "Outros": "🛍️"
 };
 
-const palavrasPeso = ['queijo', 'azeitona', 'presunto', 'salame', 'peito de peru', 'castanha', 'nozes', 'uva passa', 'carne', 'picanha', 'pernil', 'tender', 'bacalhau', 'frios'];
+const palavrasGramas = ['queijo', 'azeitona', 'presunto', 'salame', 'peito de peru', 'castanha', 'nozes', 'uva passa', 'frios'];
+const palavrasKg = ['carne', 'picanha', 'pernil', 'tender', 'bacalhau', 'frango', 'chester', 'peru', 'costela', 'alcatra', 'linguiça', 'linguica'];
 
 inputNome.addEventListener('input', () => {
     if (itemEditandoId) return;
     const texto = inputNome.value.toLowerCase();
-    const ehPeso = palavrasPeso.some(palavra => texto.includes(palavra));
-    if (ehPeso) {
+    if (palavrasKg.some(palavra => texto.includes(palavra))) {
+        selectUnidade.value = 'kg';
+    } else if (palavrasGramas.some(palavra => texto.includes(palavra))) {
         selectUnidade.value = 'g';
     }
 });
@@ -115,7 +117,7 @@ function formatarMoeda(valor) {
 function calcularSubtotal(item) {
     const preco = parseFloat(item.preco) || 0;
     const qtd = parseFloat(item.quantidade) || 0;
-    if (item.unidade === 'g') {
+    if (item.unidade === 'g' || item.unidade === 'kg') {
         return preco;
     }
     return qtd * preco;
@@ -184,7 +186,9 @@ function renderizarLista() {
 
         itensCategoria.forEach((item) => {
             const subtotal = calcularSubtotal(item);
-            const labelPreco = item.unidade === 'g' ? `Valor ${item.quantidade}g (R$):` : 'Valor un. (R$):';
+            const labelPreco = (item.unidade === 'g' || item.unidade === 'kg')
+                ? `Valor ${item.quantidade}${item.unidade} (R$):`
+                : 'Valor un. (R$):';
             const emEdicao = item.id === itemEditandoId;
 
             const card = document.createElement('div');
