@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de Ano Novo</title>
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
     <header>
@@ -69,9 +69,40 @@
             </form>
         </section>
 
+        <section class="filtro-card">
+            <div class="filtro-header">
+                <h2>🔍 Filtrar Lista</h2>
+                <button type="button" id="btn-limpar-filtro" class="btn-limpar-filtro" style="display: none;">Limpar filtro</button>
+            </div>
+            <div class="filtro-controles">
+                <div class="busca-wrap">
+                    <input type="text" id="filtro-texto" placeholder="Buscar item pelo nome...">
+                </div>
+                <div class="filtro-cat-wrap">
+                    <select id="filtro-categoria">
+                        <option value="Todas">Todas as categorias</option>
+                        <option value="Bebidas">🥂 Bebidas</option>
+                        <option value="Frios e Petiscos">🧀 Frios e Petiscos</option>
+                        <option value="Ceia e Carnes">🍖 Ceia e Carnes</option>
+                        <option value="Farofa">🥣 Farofa</option>
+                        <option value="Hortifruti">🍇 Hortifruti</option>
+                        <option value="Descartáveis e Taças">🍽️ Descartáveis e Taças</option>
+                        <option value="Outros">🛍️ Outros</option>
+                    </select>
+                </div>
+                <div class="filtro-status-wrap">
+                    <select id="filtro-status">
+                        <option value="todos">Todos os itens</option>
+                        <option value="pendentes">⏳ Falta pegar</option>
+                        <option value="comprados">✅ Já no carrinho</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
         <section class="lista-section">
             <div class="lista-header">
-                <h2>Minha Lista</h2>
+                <h2 id="lista-titulo">Minha Lista</h2>
                 <button type="button" id="btn-limpar" class="btn-limpar">Limpar tudo</button>
             </div>
             <div id="lista-itens" class="lista-container">
@@ -83,6 +114,6 @@
         <p>Lista de Ano Novo &copy; 2026</p>
     </footer>
 
-    <script type="module" src="script.js?v=10"></script>
+    <script type="module" src="script.js?v=12"></script>
 </body>
 </html>
