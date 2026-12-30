@@ -5,6 +5,7 @@
     --primary: #B48A3E;
     --primary-dark: #946F2D;
     --accent-green: #2E7D5B;
+    --accent-blue: #2B6CB0;
     --text-main: #1E242B;
     --text-muted: #64707D;
     --border-color: #DCE1E7;
@@ -25,6 +26,10 @@ body {
     color: var(--text-main);
     line-height: 1.4;
     padding-bottom: 32px;
+}
+
+.hidden {
+    display: none !important;
 }
 
 .container {
@@ -114,12 +119,34 @@ header h1 {
     margin-top: 16px;
     box-shadow: var(--shadow);
     border: 1px solid var(--border-color);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.cadastro-card.editando {
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.12);
+}
+
+.form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
 }
 
 .cadastro-card h2 {
     font-size: 1rem;
-    margin-bottom: 12px;
     color: var(--text-main);
+}
+
+.btn-cancelar-edicao {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
 }
 
 .input-group {
@@ -185,6 +212,10 @@ select:focus {
     background-color: var(--primary-dark);
 }
 
+.btn-add.modo-salvar {
+    background-color: var(--accent-blue);
+}
+
 .lista-section {
     margin-top: 24px;
 }
@@ -225,7 +256,7 @@ select:focus {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    transition: opacity 0.2s, background-color 0.2s;
+    transition: opacity 0.2s, background-color 0.2s, border-color 0.2s;
 }
 
 .item-card.comprado {
@@ -238,11 +269,16 @@ select:focus {
     color: var(--text-muted);
 }
 
+.item-card.em-edicao {
+    border-color: var(--accent-blue);
+    background-color: #F4F8FC;
+}
+
 .item-topo {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
 }
 
 .item-check-info {
@@ -286,17 +322,31 @@ select:focus {
     margin-right: 6px;
 }
 
-.btn-remover {
+.item-acoes {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.btn-acao {
     background: none;
     border: none;
     color: var(--text-muted);
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     cursor: pointer;
-    padding: 2px 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-editar:hover {
+    color: var(--accent-blue);
+    background-color: var(--bg-subtle);
 }
 
 .btn-remover:hover {
     color: var(--danger);
+    background-color: var(--bg-subtle);
 }
 
 .item-valores {
