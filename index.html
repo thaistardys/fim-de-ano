@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Ano Novo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-top">
+                <h1>🥂 Compras Ano Novo</h1>
+                <span id="status-sync" class="status-badge">Conectando...</span>
+            </div>
+            <div class="resumo-geral">
+                <div class="resumo-box">
+                    <span>Total Estimado</span>
+                    <strong id="total-geral">R$ 0,00</strong>
+                </div>
+                <div class="resumo-box">
+                    <span>No Carrinho</span>
+                    <strong id="total-carrinho">R$ 0,00</strong>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="cadastro-card">
+            <h2>Adicionar Item</h2>
+            <form id="form-item">
+                <div class="input-group">
+                    <label for="nome">O que comprar?</label>
+                    <input type="text" id="nome" placeholder="Ex: Queijo mussarela, Espumante..." required>
+                </div>
+
+                <div class="row">
+                    <div class="input-group">
+                        <label for="categoria">Categoria</label>
+                        <select id="categoria">
+                            <option value="Bebidas">Bebidas</option>
+                            <option value="Frios e Petiscos">Frios e Petiscos</option>
+                            <option value="Ceia e Carnes">Ceia e Carnes</option>
+                            <option value="Descartáveis e Taças">Descartáveis e Taças</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="quantidade">Quantidade</label>
+                        <div class="qtd-unidade">
+                            <input type="number" id="quantidade" min="1" step="any" placeholder="Ex: 2 ou 300" required>
+                            <select id="unidade">
+                                <option value="un">un</option>
+                                <option value="g">g</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-add">+ Adicionar na Lista</button>
+            </form>
+        </section>
+
+        <section class="lista-section">
+            <div class="lista-header">
+                <h2>Minha Lista</h2>
+                <button type="button" id="btn-limpar" class="btn-limpar">Limpar tudo</button>
+            </div>
+            <div id="lista-itens" class="lista-container">
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Lista de Ano Novo &copy; 2026</p>
+    </footer>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
