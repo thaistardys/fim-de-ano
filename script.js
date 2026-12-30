@@ -51,6 +51,7 @@ const ordemCategorias = [
     "Frios e Petiscos",
     "Ceia e Carnes",
     "Farofa",
+    "Hortifruti",
     "Descartáveis e Taças",
     "Outros"
 ];
@@ -60,12 +61,13 @@ const iconesCategoria = {
     "Frios e Petiscos": "🧀",
     "Ceia e Carnes": "🍖",
     "Farofa": "🥣",
+    "Hortifruti": "🍇",
     "Descartáveis e Taças": "🍽️",
     "Outros": "🛍️"
 };
 
 const palavrasGramas = ['queijo', 'azeitona', 'presunto', 'salame', 'peito de peru', 'castanha', 'nozes', 'uva passa', 'frios', 'bacon', 'calabresa'];
-const palavrasKg = ['carne', 'picanha', 'pernil', 'tender', 'bacalhau', 'frango', 'chester', 'peru', 'costela', 'alcatra', 'linguiça', 'linguica'];
+const palavrasKg = ['carne', 'picanha', 'pernil', 'tender', 'bacalhau', 'frango', 'chester', 'peru', 'costela', 'alcatra', 'linguiça', 'linguica', 'uva', 'batata', 'cebola', 'tomate', 'banana', 'maçã', 'maca', 'pêssego', 'pessego', 'ameixa', 'manga', 'melancia', 'abacaxi', 'limão', 'limao'];
 
 inputNome.addEventListener('input', () => {
     if (itemEditandoId) return;
