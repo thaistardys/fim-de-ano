@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de Ano Novo</title>
-    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
     <header>
@@ -53,10 +53,11 @@
                     <div class="input-group">
                         <label for="quantidade">Quantidade</label>
                         <div class="qtd-unidade">
-                            <input type="number" id="quantidade" min="1" step="any" placeholder="Ex: 2 ou 300" required>
+                            <input type="number" id="quantidade" min="0.01" step="any" placeholder="Ex: 2, 150 ou 1.5" required>
                             <select id="unidade">
                                 <option value="un">un</option>
                                 <option value="g">g</option>
+                                <option value="kg">kg</option>
                             </select>
                         </div>
                     </div>
@@ -80,6 +81,6 @@
         <p>Lista de Ano Novo &copy; 2026</p>
     </footer>
 
-    <script type="module" src="script.js?v=5"></script>
+    <script type="module" src="script.js?v=6"></script>
 </body>
 </html>
