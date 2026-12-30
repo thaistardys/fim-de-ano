@@ -35,6 +35,13 @@ const inputNome = document.getElementById('nome');
 const selectCategoria = document.getElementById('categoria');
 const inputQuantidade = document.getElementById('quantidade');
 const selectUnidade = document.getElementById('unidade');
+
+const inputFiltroTexto = document.getElementById('filtro-texto');
+const selectFiltroCategoria = document.getElementById('filtro-categoria');
+const selectFiltroStatus = document.getElementById('filtro-status');
+const btnLimparFiltro = document.getElementById('btn-limpar-filtro');
+const listaTituloEl = document.getElementById('lista-titulo');
+
 const listaItensEl = document.getElementById('lista-itens');
 const totalGeralEl = document.getElementById('total-geral');
 const totalCarrinhoEl = document.getElementById('total-carrinho');
@@ -69,6 +76,13 @@ const iconesCategoria = {
 const palavrasGramas = ['queijo', 'azeitona', 'presunto', 'salame', 'peito de peru', 'castanha', 'nozes', 'uva passa', 'frios', 'bacon', 'calabresa'];
 const palavrasKg = ['carne', 'picanha', 'pernil', 'tender', 'bacalhau', 'frango', 'chester', 'peru', 'costela', 'alcatra', 'linguiça', 'linguica', 'uva', 'batata', 'cebola', 'tomate', 'banana', 'maçã', 'maca', 'pêssego', 'pessego', 'ameixa', 'manga', 'melancia', 'abacaxi', 'limão', 'limao'];
 
+function normalizarTexto(texto) {
+    return texto
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "");
+}
+
 inputNome.addEventListener('input', () => {
     if (itemEditandoId) return;
     const texto = inputNome.value.toLowerCase();
@@ -77,6 +91,41 @@ inputNome.addEventListener('input', () => {
     } else if (palavrasGramas.some(palavra => texto.includes(palavra))) {
         selectUnidade.value = 'g';
     }
+});
+
+function temFiltroAtivo() {
+    return (
+        inputFiltroTexto.value.trim() !== '' ||
+        selectFiltroCategoria.value !== 'Todas' ||
+        selectFiltroStatus.value !== 'todos'
+    );
+}
+
+function atualizarBotaoLimparFiltro() {
+    btnLimparFiltro.style.display = temFiltroAtivo() ? 'inline-block' : 'none';
+}
+
+inputFiltroTexto.addEventListener('input', () => {
+    atualizarBotaoLimparFiltro();
+    renderizarLista();
+});
+
+selectFiltroCategoria.addEventListener('change', () => {
+    atualizarBotaoLimparFiltro();
+    renderizarLista();
+});
+
+selectFiltroStatus.addEventListener('change', () => {
+    atualizarBotaoLimparFiltro();
+    renderizarLista();
+});
+
+btnLimparFiltro.addEventListener('click', () => {
+    inputFiltroTexto.value = '';
+    selectFiltroCategoria.value = 'Todas';
+    selectFiltroStatus.value = 'todos';
+    atualizarBotaoLimparFiltro();
+    renderizarLista();
 });
 
 function temQuantidadeValida(qtd) {
@@ -157,6 +206,22 @@ function atualizarTotais() {
     });
 }
 
+function obterItensFiltrados() {
+    const termo = normalizarTexto(inputFiltroTexto.value.trim());
+    const catSelecionada = selectFiltroCategoria.value;
+    const statusSelecionado = selectFiltroStatus.value;
+
+    return itens.filter(item => {
+        const bateCategoria = catSelecionada === 'Todas' || item.categoria === catSelecionada;
+        const bateNome = termo === '' || normalizarTexto(item.nome).includes(termo);
+        const bateStatus =
+            statusSelecionado === 'todos' ||
+            (statusSelecionado === 'pendentes' && !item.comprado) ||
+            (statusSelecionado === 'comprados' && item.comprado);
+        return bateCategoria && bateNome && bateStatus;
+    });
+}
+
 function renderizarLista() {
     const elementoFocado = document.activeElement;
     const idFocado = elementoFocado ? elementoFocado.getAttribute('data-id') : null;
@@ -169,12 +234,25 @@ function renderizarLista() {
     listaItensEl.innerHTML = '';
 
     if (itens.length === 0) {
+        listaTituloEl.textContent = 'Minha Lista';
         listaItensEl.innerHTML = '<div class="vazio-msg">Sua lista está vazia. Adicione itens acima! 🍾</div>';
         atualizarTotais();
         return;
     }
 
-    const categoriasPresentes = [...new Set(itens.map(i => i.categoria))];
+    const itensFiltrados = obterItensFiltrados();
+
+    listaTituloEl.textContent = temFiltroAtivo()
+        ? `Minha Lista (${itensFiltrados.length} de ${itens.length})`
+        : `Minha Lista (${itens.length})`;
+
+    if (itensFiltrados.length === 0) {
+        listaItensEl.innerHTML = '<div class="vazio-msg">Nenhum item encontrado com esse filtro. 🔎</div>';
+        atualizarTotais();
+        return;
+    }
+
+    const categoriasPresentes = [...new Set(itensFiltrados.map(i => i.categoria))];
     categoriasPresentes.sort((a, b) => {
         const idxA = ordemCategorias.indexOf(a);
         const idxB = ordemCategorias.indexOf(b);
@@ -182,7 +260,7 @@ function renderizarLista() {
     });
 
     categoriasPresentes.forEach(categoria => {
-        const itensCategoria = itens.filter(i => i.categoria === categoria);
+        const itensCategoria = itensFiltrados.filter(i => i.categoria === categoria);
         const totalCategoria = itensCategoria.reduce((acc, item) => acc + calcularSubtotal(item), 0);
         const icone = iconesCategoria[categoria] || '📦';
 
